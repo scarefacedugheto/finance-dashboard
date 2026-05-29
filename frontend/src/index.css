@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+@media print {
+  body > #root > * { display: none; }
+  .print-analysis { display: block !important; }
+}
