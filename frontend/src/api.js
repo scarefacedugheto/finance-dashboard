@@ -29,3 +29,13 @@ export async function getHistory(ticker) {
   const { data } = await api.get(`/finance/history/${ticker}`);
   return data;
 }
+
+export async function getChannelVideos(channelId) {
+  const { data } = await api.get(`/youtube/videos/${channelId}`);
+  return data.videos;
+}
+
+export async function getTranscript(videoId) {
+  const { data } = await api.get(`/youtube/transcript/${videoId}`);
+  return data;
+}

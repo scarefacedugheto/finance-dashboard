@@ -44,6 +44,8 @@ export default function Dashboard() {
   const [lastUpdate, setLastUpdate]       = useState(null);
   const [analyzingTicker, setAnalyzingTicker] = useState(null);
   const [analysis, setAnalysis]           = useState(null);
+  const [analysisVideo, setAnalysisVideo]       = useState(null);
+  const [analysisVideoTitle, setAnalysisVideoTitle] = useState(null);
   const [countdown, setCountdown]         = useState(AUTO_REFRESH_INTERVAL);
   const [newTicker, setNewTicker]         = useState('');
   const [selectedStock, setSelectedStock] = useState(null);
@@ -112,11 +114,13 @@ export default function Dashboard() {
     fetchNews();
   };
 
-  const handleAnalyze = async (ticker) => {
+  const handleAnalyze = async (ticker, videoId = null, videoTitle = null) => {
     setAnalyzingTicker(ticker);
     setAnalysis(null);
+    setAnalysisVideo(videoId);
+    setAnalysisVideoTitle(videoTitle);
     try {
-      const result = await analyzeStock(ticker);
+      const result = await analyzeStock(ticker, videoId);
       setAnalysis(result);
     } catch (err) {
       setAnalysis({ error: err.message });
@@ -289,6 +293,11 @@ export default function Dashboard() {
                         <div className="font-bold text-green-600">{analysis.critereEntree.objectif?.toFixed(2)}</div>
                       </div>
                     </div>
+                  )}
+                  {analysisVideoTitle && (
+                    <p className="text-xs opacity-60 border-t border-current/20 pt-3 mt-1">
+                      📺 Analyse basée sur : {analysisVideoTitle}
+                    </p>
                   )}
                 </div>
               )}
