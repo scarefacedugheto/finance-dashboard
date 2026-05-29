@@ -1,6 +1,4 @@
-import { useState } from 'react';
 import { TrendingUp, TrendingDown, Brain, X } from 'lucide-react';
-import { getChannelVideos } from '../api';
 
 function computeScore(stock) {
   let score = 5;
@@ -28,24 +26,6 @@ function computeScore(stock) {
 }
 
 export default function StockCard({ stock, onAnalyze, analyzing, onRemove, onSelect }) {
-  const [videos, setVideos] = useState([]);
-  const [loadingVideos, setLoadingVideos] = useState(false);
-  const [selectedVideo, setSelectedVideo] = useState(null);
-  const [showVideos, setShowVideos] = useState(false);
-
-  const handleLoadVideos = async () => {
-    if (showVideos) { setShowVideos(false); return; }
-    setLoadingVideos(true);
-    try {
-      const vids = await getChannelVideos('UCJtfma0mE_XrBAD9uakcjfA');
-      setVideos(vids.slice(0, 5));
-      setShowVideos(true);
-    } catch (err) {
-      console.error('Failed to load videos:', err.message);
-    }
-    setLoadingVideos(false);
-  };
-
   const isPositive = stock.changePercent >= 0;
   const score = computeScore(stock);
   const scoreBadgeCls =
@@ -127,45 +107,13 @@ export default function StockCard({ stock, onAnalyze, analyzing, onRemove, onSel
 
       {/* Analyze button */}
       <button
-        onClick={() => onAnalyze(stock.ticker, selectedVideo?.videoId || null, selectedVideo?.title || null)}
+        onClick={() => onAnalyze(stock.ticker, null, null)}
         disabled={analyzing}
         className="mt-1 w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white text-sm font-semibold py-2 rounded-xl transition-colors"
       >
         <Brain size={15} />
         {analyzing ? 'Analyse en cours...' : 'Analyser avec Claude'}
       </button>
-
-      {/* Felix videos button */}
-      <button
-        onClick={handleLoadVideos}
-        disabled={loadingVideos}
-        className="w-full flex items-center justify-center gap-2 bg-red-50 hover:bg-red-100 disabled:bg-gray-50 text-red-600 text-sm font-semibold py-2 rounded-xl transition-colors border border-red-100"
-      >
-        {loadingVideos ? 'Chargement...' : (showVideos ? '▲ Masquer vidéos' : '📺 Vidéos Felix')}
-      </button>
-
-      {/* Video list dropdown */}
-      {showVideos && videos.length > 0 && (
-        <div className="flex flex-col gap-1 mt-1">
-          {videos.map(v => (
-            <button
-              key={v.videoId}
-              onClick={() => setSelectedVideo(selectedVideo?.videoId === v.videoId ? null : v)}
-              className={`text-left text-xs px-3 py-2 rounded-lg border transition-colors ${
-                selectedVideo?.videoId === v.videoId
-                  ? 'bg-indigo-50 border-indigo-300 text-indigo-700 font-semibold'
-                  : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100'
-              }`}
-            >
-              <div className="font-medium line-clamp-2">{v.title}</div>
-              <div className="text-gray-400 mt-0.5">{new Date(v.publishedAt).toLocaleDateString('fr-FR')}</div>
-            </button>
-          ))}
-          {selectedVideo && (
-            <p className="text-xs text-indigo-600 font-medium px-1">✓ Vidéo sélectionnée pour l'analyse</p>
-          )}
-        </div>
-      )}
     </div>
   );
 }

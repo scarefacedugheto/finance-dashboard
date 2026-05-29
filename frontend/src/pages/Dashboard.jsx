@@ -3,6 +3,7 @@ import { RefreshCw, TrendingUp, AlertTriangle, CheckCircle, XCircle, Plus, Print
 import StockCard from '../components/StockCard';
 import StockDetail from './StockDetail';
 import NewsFeed from '../components/NewsFeed';
+import YoutubePanel from '../components/YoutubePanel';
 import { getQuote, getAllNews, analyzeStock } from '../api';
 
 const RECO_STYLE = {
@@ -49,6 +50,7 @@ export default function Dashboard() {
   const [countdown, setCountdown]         = useState(AUTO_REFRESH_INTERVAL);
   const [newTicker, setNewTicker]         = useState('');
   const [selectedStock, setSelectedStock] = useState(null);
+  const [analyzingVideoId, setAnalyzingVideoId] = useState(null);
 
   // Save watchlist to localStorage whenever it changes
   useEffect(() => {
@@ -112,6 +114,19 @@ export default function Dashboard() {
   const handleManualRefresh = () => {
     fetchStocks(watchlist);
     fetchNews();
+  };
+
+  const handleAnalyzeWithVideo = async (ticker, videoId, videoTitle) => {
+    setAnalyzingVideoId(videoId);
+    setAnalysis(null);
+    setAnalysisVideoTitle(videoTitle);
+    try {
+      const result = await analyzeStock(ticker.toUpperCase(), videoId);
+      setAnalysis(result);
+    } catch (err) {
+      setAnalysis({ error: err.message });
+    }
+    setAnalyzingVideoId(null);
   };
 
   const handleAnalyze = async (ticker, videoId = null, videoTitle = null) => {
@@ -228,6 +243,12 @@ export default function Dashboard() {
               </div>
             )}
           </div>
+
+          {/* YouTube panel */}
+          <YoutubePanel
+            onAnalyzeWithVideo={handleAnalyzeWithVideo}
+            analyzingVideoId={analyzingVideoId}
+          />
 
           {/* Analysis panel */}
           {analysis && (
